@@ -3,9 +3,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLORS } from "../constants/theme";
 
-export default function Screen({ children }) {
+export default function Screen({ children, edges = ["top", "left", "right"] }) {
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+    <SafeAreaView edges={edges} style={styles.container}>
       {children}
     </SafeAreaView>
   );

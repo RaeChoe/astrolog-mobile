@@ -1,56 +1,13 @@
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { COLORS } from "../constants/theme";
-
+import { celestialObjects } from "../data/celestialObjects";
 import CelestialCard from "../components/CelestialCard";
 
-const celestialObjects = [
-  {
-    id: 1,
-    catalog_name: "Moon",
-    name_en: "Moon",
-    name_ko: "달",
-    image: require("../assets/celestial/moon.webp"),
-  },
-  {
-    id: 2,
-    catalog_name: "Saturn",
-    name_en: "Saturn",
-    name_ko: "토성",
-    image: require("../assets/celestial/saturn.webp"),
-  },
-  {
-    id: 3,
-    catalog_name: "M31",
-    name_en: "Andromeda Galaxy",
-    name_ko: "안드로메다 은하",
-    image: require("../assets/celestial/m31.webp"),
-  },
-  {
-    id: 4,
-    catalog_name: "M42",
-    name_en: "Orion Nebula",
-    name_ko: "오리온 성운",
-    image: require("../assets/celestial/m42.webp"),
-  },
-  {
-    id: 5,
-    catalog_name: "Sirius",
-    name_en: "Sirius",
-    name_ko: "시리우스",
-    image: require("../assets/celestial/sirius.jpg"),
-  },
-  {
-    id: 6,
-    catalog_name: "M45",
-    name_en: "Pleiades",
-    name_ko: "플레이아데스 성단",
-    image: require("../assets/celestial/m45.webp"),
-  },
-];
-
 export default function ExploreScreen() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
 
   const search = searchTerm.trim().toLowerCase();
@@ -90,7 +47,17 @@ export default function ExploreScreen() {
       <FlatList
         data={filteredObjects}
         keyExtractor={item => String(item.id)}
-        renderItem={({ item }) => <CelestialCard object={item} />}
+        renderItem={({ item }) => (
+          <CelestialCard
+            object={item}
+            onPress={() =>
+              router.push({
+                pathname: "/objects/[id]",
+                params: { id: String(item.id) },
+              })
+            }
+          />
+        )}
         numColumns={2}
         columnWrapperStyle={styles.cardRow}
         contentContainerStyle={styles.listContent}

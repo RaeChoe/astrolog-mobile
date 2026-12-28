@@ -1,10 +1,15 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "../constants/theme";
 
-export default function CelestialCard({ object }) {
+export default function CelestialCard({ object, onPress }) {
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${object.name_ko} 상세 정보`}
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    >
       <Image source={object.image} style={styles.image} resizeMode="cover" />
 
       <View style={styles.content}>
@@ -12,7 +17,7 @@ export default function CelestialCard({ object }) {
 
         <Text style={styles.nameKo}>{object.name_ko}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -25,6 +30,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     overflow: "hidden",
+  },
+  cardPressed: {
+    opacity: 0.7,
   },
   image: {
     width: "100%",
