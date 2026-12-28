@@ -89,7 +89,7 @@ export default function ObservatoryPage() {
           <View style={styles.header}>
             <Ionicons
               name={isSignup ? "person-add-outline" : "person-circle-outline"}
-              size={64}
+              size={44}
               color={COLORS.primary}
             />
 
@@ -148,11 +148,17 @@ export default function ObservatoryPage() {
 
               <LoginForm />
 
-              <Pressable onPress={handleSignupStart} accessibilityRole="button">
-                <Text style={styles.switchText}>
-                  아직 계정이 없나요? <Text style={styles.link}>회원가입</Text>
-                </Text>
-              </Pressable>
+              <View style={styles.switchRow}>
+                <Text style={styles.switchText}>아직 계정이 없나요?</Text>
+
+                <Pressable
+                  onPress={handleSignupStart}
+                  accessibilityRole="button"
+                  style={styles.switchButton}
+                >
+                  <Text style={styles.link}>회원가입</Text>
+                </Pressable>
+              </View>
             </>
           )}
         </ScrollView>
@@ -166,23 +172,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: 24,
-    paddingTop: 40,
-    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 24,
   },
   header: {
     alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 8,
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
     color: COLORS.text,
   },
   description: {
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 13,
+    lineHeight: 19,
     color: COLORS.textMuted,
     textAlign: "center",
   },
@@ -238,15 +244,24 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 16,
   },
+  switchRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 8,
+  },
   switchText: {
     color: COLORS.textMuted,
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 16,
-    paddingVertical: 8,
+    fontSize: 13,
+  },
+  switchButton: {
+    paddingHorizontal: 4,
+    minHeight: 44,
+    justifyContent: "center",
   },
   link: {
     color: COLORS.primary,
+    fontSize: 13,
     fontWeight: "bold",
   },
 });

@@ -150,11 +150,18 @@ export default function SignupForm({ onComplete, onCancel }) {
         )}
       </Pressable>
 
-      <Pressable onPress={onCancel} disabled={loading} accessibilityRole="button">
-        <Text style={styles.switchText}>
-          이미 계정이 있나요? <Text style={styles.link}>로그인</Text>
-        </Text>
-      </Pressable>
+      <View style={styles.switchRow}>
+        <Text style={styles.switchText}>이미 계정이 있나요?</Text>
+
+        <Pressable
+          onPress={onCancel}
+          disabled={loading}
+          accessibilityRole="button"
+          style={styles.switchButton}
+        >
+          <Text style={styles.link}>로그인</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -202,15 +209,24 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
   },
+  switchRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 8,
+  },
   switchText: {
     color: COLORS.textMuted,
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 12,
-    paddingVertical: 8,
+    fontSize: 13,
+  },
+  switchButton: {
+    paddingHorizontal: 4,
+    minHeight: 44,
+    justifyContent: "center",
   },
   link: {
     color: COLORS.primary,
+    fontSize: 13,
     fontWeight: "bold",
   },
 });
