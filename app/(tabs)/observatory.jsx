@@ -15,6 +15,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import Screen from "../../components/Screen";
 import LoginForm from "../../components/LoginForm";
+import SignupForm from "../../components/SignupForm";
+import ProfileSummary from "../../components/ProfileSummary";
 
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
@@ -23,14 +25,37 @@ import { supabase } from "../../lib/supabase/client";
 export default function ObservatoryPage() {
   const { user, loading } = useAuth();
 
+  const [authMode, setAuthMode] = useState("login");
+  const [successMessage, setSuccessMessage] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  function handleSignupComplete(hasSession) {
+    setAuthMode("login");
+
+    if (!hasSession) {
+      setSuccessMessage(
+        "가입 요청을 완료했습니다. 인증 메일이 도착했다면 이메일 인증 후 로그인해주세요.",
+      );
+    } else {
+      setSuccessMessage("");
+    }
+  }
+
+  function handleSignupStart() {
+    setSuccessMessage("");
+    setAuthMode("signup");
+  }
 
   async function handleLogout() {
     if (signingOut) return;
 
     setSigningOut(true);
     setErrorMessage("");
+
+    // 다시 로그인 화면을 표시하도록 초기화
+    setAuthMode("login");
+    setSuccessMessage("");
 
     try {
       const { error } = await supabase.auth.signOut({
@@ -47,6 +72,8 @@ export default function ObservatoryPage() {
     }
   }
 
+  const isSignup = !user && authMode === "signup";
+
   return (
     <Screen>
       <KeyboardAvoidingView
@@ -60,20 +87,28 @@ export default function ObservatoryPage() {
         >
           {/* 화면 제목 */}
           <View style={styles.header}>
-            <Ionicons name="person-circle-outline" size={64} color={COLORS.primary} />
+            <Ionicons
+              name={isSignup ? "person-add-outline" : "person-circle-outline"}
+              size={64}
+              color={COLORS.primary}
+            />
 
-            <Text style={styles.title}>My Observatory</Text>
+            <Text style={styles.title}>{isSignup ? "Create Account" : "My Observatory"}</Text>
 
             <Text style={styles.description}>
-              {user ? "나만의 관측 활동을 확인하세요." : "로그인하고 나만의 밤하늘을 기록하세요."}
+              {user
+                ? "나만의 관측 활동을 확인하세요."
+                : isSignup
+                  ? "나만의 관측 기록을 시작하세요."
+                  : "로그인하고 나만의 밤하늘을 기록하세요."}
             </Text>
           </View>
 
-          {/* 로그인 상태에 따른 화면 분기 */}
           {loading ? (
             <ActivityIndicator color={COLORS.primary} size="large" />
           ) : user ? (
             <View style={styles.accountSection}>
+              {/* 프로필 카드 */}
               <View style={styles.accountCard}>
                 <View style={styles.statusRow}>
                   <Ionicons name="checkmark-circle" size={18} color="#34D399" />
@@ -81,13 +116,12 @@ export default function ObservatoryPage() {
                   <Text style={styles.statusText}>로그인 완료</Text>
                 </View>
 
-                <Text style={styles.label}>이메일</Text>
-
-                <Text style={styles.email}>{user.email}</Text>
+                <ProfileSummary key={user.id} user={user} />
               </View>
 
               {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
 
+              {/* 로그아웃 버튼 */}
               <Pressable
                 onPress={handleLogout}
                 disabled={signingOut}
@@ -102,8 +136,24 @@ export default function ObservatoryPage() {
                 <Text style={styles.logoutText}>{signingOut ? "로그아웃 중..." : "로그아웃"}</Text>
               </Pressable>
             </View>
+          ) : isSignup ? (
+            <SignupForm onComplete={handleSignupComplete} onCancel={() => setAuthMode("login")} />
           ) : (
-            <LoginForm />
+            <>
+              {successMessage ? (
+                <Text style={styles.success} accessibilityLiveRegion="polite">
+                  {successMessage}
+                </Text>
+              ) : null}
+
+              <LoginForm />
+
+              <Pressable onPress={handleSignupStart} accessibilityRole="button">
+                <Text style={styles.switchText}>
+                  아직 계정이 없나요? <Text style={styles.link}>회원가입</Text>
+                </Text>
+              </Pressable>
+            </>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -158,15 +208,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
   },
-  label: {
-    color: COLORS.textMuted,
-    fontSize: 13,
-  },
-  email: {
-    color: COLORS.text,
-    fontSize: 16,
-    fontWeight: "500",
-  },
   logoutButton: {
     backgroundColor: COLORS.surface,
     borderColor: COLORS.border,
@@ -189,5 +230,23 @@ const styles = StyleSheet.create({
   error: {
     color: "#F87171",
     fontSize: 13,
+  },
+  success: {
+    color: "#34D399",
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: "center",
+    marginTop: 16,
+  },
+  switchText: {
+    color: COLORS.textMuted,
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 16,
+    paddingVertical: 8,
+  },
+  link: {
+    color: COLORS.primary,
+    fontWeight: "bold",
   },
 });
