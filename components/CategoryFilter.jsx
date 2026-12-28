@@ -11,7 +11,12 @@ const FILTERS = [
   { value: "galaxy", label: "은하" },
 ];
 
-export default function CategoryFilter({ activeFilter, onChange, disabled = false }) {
+export default function CategoryFilter({
+  activeFilter,
+  onChange,
+  disabled = false,
+  filters = FILTERS,
+}) {
   return (
     <ScrollView
       horizontal
@@ -19,7 +24,7 @@ export default function CategoryFilter({ activeFilter, onChange, disabled = fals
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      {FILTERS.map(filter => {
+      {filters.map(filter => {
         const isActive = activeFilter === filter.value;
 
         return (

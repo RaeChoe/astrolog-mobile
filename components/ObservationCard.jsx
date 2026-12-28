@@ -1,9 +1,9 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View, Pressable } from "react-native";
 
 import { COLORS } from "../constants/theme";
 import { EQUIPMENT_LABELS } from "../lib/observations";
 
-export default function ObservationCard({ observation }) {
+export default function ObservationCard({ observation, onPress }) {
   const object = observation.celestial_objects;
 
   const date = new Date(observation.observed_at);
@@ -23,7 +23,11 @@ export default function ObservationCard({ observation }) {
   const rating = Math.max(0, Math.min(5, Math.floor(Number(observation.rating) || 0)));
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
       <View style={styles.main}>
         {/* 관측 날짜 */}
         <View style={styles.date}>
@@ -70,7 +74,7 @@ export default function ObservationCard({ observation }) {
           </Text>
         </View>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -140,5 +144,8 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontSize: 13,
     lineHeight: 19,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

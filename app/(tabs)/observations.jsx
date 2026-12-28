@@ -8,11 +8,22 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import Screen from "../../components/Screen";
 import ObservationCard from "../../components/ObservationCard";
+import CategoryFilter from "../../components/CategoryFilter";
 
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
 
 import { getObservations, groupObservationsByMonth } from "../../lib/observations";
+
+const OBSERVATION_FILTERS = [
+  { value: "all", label: "전체" },
+  { value: "planet", label: "행성" },
+  { value: "moon", label: "달" },
+  { value: "star", label: "별" },
+  { value: "cluster", label: "성단" },
+  { value: "nebula", label: "성운" },
+  { value: "galaxy", label: "은하" },
+];
 
 export default function ObservationsPage() {
   const router = useRouter();
@@ -55,6 +66,9 @@ export default function ObservationsPage() {
 }
 
 function ObservationList({ userId }) {
+  const router = useRouter();
+
+  const [activeFilter, setActiveFilter] = useState("all");
   const [observations, setObservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -93,7 +107,12 @@ function ObservationList({ userId }) {
     }, [userId, retryCount]),
   );
 
-  const sections = groupObservationsByMonth(observations);
+  const filteredObservations =
+    activeFilter === "all"
+      ? observations
+      : observations.filter(observation => observation.celestial_objects?.type === activeFilter);
+
+  const sections = groupObservationsByMonth(filteredObservations);
 
   if (loading) {
     return <ActivityIndicator size="large" color={COLORS.primary} />;
@@ -116,28 +135,57 @@ function ObservationList({ userId }) {
   }
 
   return (
-    <SectionList
-      sections={sections}
-      keyExtractor={item => String(item.id)}
-      renderItem={({ item }) => <ObservationCard observation={item} />}
-      renderSectionHeader={({ section }) => <Text style={styles.monthTitle}>{section.title}</Text>}
-      ListHeaderComponent={
-        <Text style={styles.resultCount}>{observations.length}개의 관측 기록</Text>
-      }
-      ListEmptyComponent={
-        <View style={styles.empty}>
-          <Ionicons name="book-outline" size={44} color={COLORS.primary} />
+    <View style={styles.listContainer}>
+      {/* 관측 기록 필터 */}
+      <View style={styles.filterContainer}>
+        <CategoryFilter
+          filters={OBSERVATION_FILTERS}
+          activeFilter={activeFilter}
+          onChange={setActiveFilter}
+        />
+      </View>
 
-          <Text style={styles.emptyTitle}>관측 기록이 없습니다</Text>
+      <SectionList
+        sections={sections}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => (
+          <ObservationCard
+            observation={item}
+            onPress={() =>
+              router.push({
+                pathname: "/observations/[id]",
+                params: {
+                  id: String(item.id),
+                },
+              })
+            }
+          />
+        )}
+        renderSectionHeader={({ section }) => (
+          <Text style={styles.monthTitle}>{section.title}</Text>
+        )}
+        ListHeaderComponent={
+          <Text style={styles.resultCount}>{filteredObservations.length}개의 관측 기록</Text>
+        }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Ionicons name="book-outline" size={44} color={COLORS.primary} />
 
-          <Text style={styles.emptyText}>아직 남겨진 관측 기록이 없습니다.</Text>
-        </View>
-      }
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-      stickySectionHeadersEnabled={false}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.listContent}
-    />
+            <Text style={styles.emptyTitle}>관측 기록이 없습니다</Text>
+
+            <Text style={styles.emptyText}>
+              {activeFilter === "all"
+                ? "아직 남겨진 관측 기록이 없습니다."
+                : "이 분류의 관측 기록이 아직 없습니다."}
+            </Text>
+          </View>
+        }
+        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+        stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.listContent}
+      />
+    </View>
   );
 }
 
@@ -210,5 +258,12 @@ const styles = StyleSheet.create({
     color: COLORS.background,
     fontSize: 14,
     fontWeight: "bold",
+  },
+  listContainer: {
+    flex: 1,
+  },
+  filterContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 12,
   },
 });
