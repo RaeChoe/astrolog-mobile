@@ -201,6 +201,23 @@ export default function ObjectDetailPage() {
 
             <Text style={styles.description}>{object.description}</Text>
 
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: "/observations/new",
+                  params: {
+                    object: String(object.id),
+                  },
+                })
+              }
+              style={styles.recordButton}
+              accessibilityRole="button"
+            >
+              <Ionicons name="book-outline" size={18} color={COLORS.background} />
+
+              <Text style={styles.recordButtonText}>관측 기록하기</Text>
+            </Pressable>
+
             <View style={styles.infoPanel}>
               <Text style={styles.sectionTitle}>천체 기본 정보</Text>
 
@@ -360,5 +377,24 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: 14,
     marginTop: 20,
+  },
+
+  recordButton: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.primary,
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 44,
+    borderRadius: 10,
+    gap: 8,
+  },
+  recordButtonText: {
+    color: "#080B16",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

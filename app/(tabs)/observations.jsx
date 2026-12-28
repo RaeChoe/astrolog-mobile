@@ -35,7 +35,22 @@ export default function ObservationsPage() {
       <View style={styles.header}>
         <Text style={styles.eyebrow}>OBSERVATIONS</Text>
 
-        <Text style={styles.title}>관측 기록</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>관측 기록</Text>
+
+          {user && (
+            <Pressable
+              onPress={() => router.push("/observations/new")}
+              style={styles.createButton}
+              accessibilityRole="button"
+              accessibilityLabel="새 관측 기록 작성"
+            >
+              <Ionicons name="add" size={20} color={COLORS.background} />
+
+              <Text style={styles.createText}>새 기록</Text>
+            </Pressable>
+          )}
+        </View>
 
         <Text style={styles.description}>밤하늘에서 만난 순간들을 다시 돌아보세요.</Text>
       </View>
@@ -265,5 +280,26 @@ const styles = StyleSheet.create({
   filterContainer: {
     paddingHorizontal: 20,
     marginBottom: 12,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  createButton: {
+    backgroundColor: COLORS.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+  },
+  createText: {
+    color: COLORS.background,
+    fontSize: 13,
+    fontWeight: "bold",
   },
 });
