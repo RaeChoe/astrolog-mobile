@@ -1,5 +1,7 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 
+import { COLORS } from "../constants/theme";
+
 export default function CelestialCard({ object }) {
   return (
     <View style={styles.card}>
@@ -18,28 +20,28 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     maxWidth: "50%",
-    backgroundColor: "#111827",
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#1E293B",
+    borderColor: COLORS.border,
     overflow: "hidden",
   },
   image: {
     width: "100%",
     height: 150,
-    backgroundColor: "#000000",
+    backgroundColor: COLORS.black,
   },
   content: {
     padding: 12,
     gap: 4,
   },
   name: {
-    color: "#FFFFFF",
+    color: COLORS.text,
     fontSize: 17,
     fontWeight: "bold",
   },
   nameKo: {
-    color: "#94A3B8",
+    color: COLORS.textMuted,
     fontSize: 13,
   },
 });

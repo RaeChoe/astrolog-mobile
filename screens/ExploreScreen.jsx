@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { COLORS } from "../constants/theme";
+
 import CelestialCard from "../components/CelestialCard";
 
 const celestialObjects = [
@@ -75,7 +77,7 @@ export default function ExploreScreen() {
           value={searchTerm}
           onChangeText={setSearchTerm}
           placeholder="천체 이름을 검색하세요..."
-          placeholderTextColor="#64748B"
+          placeholderTextColor={COLORS.textInactive}
           accessibilityLabel="천체 검색"
           autoCorrect={false}
           autoCapitalize="none"
@@ -109,26 +111,26 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   eyebrow: {
-    color: "#818CF8",
+    color: COLORS.primary,
     fontSize: 12,
     fontWeight: "bold",
     letterSpacing: 2,
   },
   title: {
-    color: "#FFFFFF",
+    color: COLORS.text,
     fontSize: 32,
     fontWeight: "bold",
     marginTop: 12,
   },
   description: {
-    color: "#94A3B8",
+    color: COLORS.textMuted,
     fontSize: 14,
     marginTop: 8,
   },
   searchInput: {
-    color: "#FFFFFF",
-    backgroundColor: "#111827",
-    borderColor: "#1E293B",
+    color: COLORS.text,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 16,
@@ -137,7 +139,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   resultCount: {
-    color: "#94A3B8",
+    color: COLORS.textMuted,
     fontSize: 13,
     marginVertical: 16,
   },
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   emptyText: {
-    color: "#94A3B8",
+    color: COLORS.textMuted,
     textAlign: "center",
     marginTop: 40,
   },

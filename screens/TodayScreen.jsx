@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { COLORS } from "../constants/theme";
+
 import WeatherCard from "../components/WeatherCard";
 
 const weatherData = [
@@ -59,7 +61,7 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#080B16",
+    backgroundColor: COLORS.background,
   },
   scrollView: {
     flex: 1,
@@ -75,17 +77,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: COLORS.text,
   },
   description: {
     marginTop: 8,
     fontSize: 14,
-    color: "#94A3B8",
+    color: COLORS.textMuted,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: COLORS.text,
     marginBottom: 16,
   },
   cardGrid: {
@@ -94,7 +96,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   button: {
-    backgroundColor: "#1E293B",
+    backgroundColor: COLORS.border,
     borderRadius: 12,
     padding: 14,
     alignItems: "center",
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: "#E2E8F0",
+    color: COLORS.textSecondary,
     fontSize: 14,
     fontWeight: "bold",
   },

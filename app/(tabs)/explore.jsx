@@ -1,17 +1,10 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-
+import Screen from "../../components/Screen";
 import ExploreScreen from "../../screens/ExploreScreen";
 
 export default function ExplorePage() {
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={{
-        flex: 1,
-        backgroundColor: "#080B16",
-      }}
-    >
+    <Screen>
       <ExploreScreen />
-    </SafeAreaView>
+    </Screen>
   );
 }

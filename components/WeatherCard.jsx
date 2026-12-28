@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { COLORS } from "../constants/theme";
+
 export default function WeatherCard({ label, value }) {
   return (
     <View style={styles.card}>
@@ -13,20 +15,20 @@ const styles = StyleSheet.create({
   card: {
     flexBasis: "45%",
     flexGrow: 1,
-    backgroundColor: "#111827",
-    borderColor: "#1E293B",
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
     borderWidth: 1,
     borderRadius: 12,
     padding: 16,
   },
   label: {
     fontSize: 14,
-    color: "#94A3B8",
+    color: COLORS.textMuted,
     marginBottom: 8,
   },
   value: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: COLORS.text,
   },
 });
