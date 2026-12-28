@@ -1,8 +1,5 @@
 import { useState } from "react";
-import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import WeatherCard from "../components/WeatherCard";
 
@@ -27,39 +24,35 @@ export default function TodayScreen() {
   const visibleData = showMore ? weatherData : weatherData.slice(0, 4);
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
+    <View style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>✦ AstroLog</Text>
+          <Text style={styles.description}>오늘의 밤하늘을 기록하다</Text>
+        </View>
+
+        <Text style={styles.sectionTitle}>오늘의 관측 환경</Text>
+
+        <View style={styles.cardGrid}>
+          {visibleData.map(item => (
+            <WeatherCard key={item.id} label={item.label} value={item.value} />
+          ))}
+        </View>
+
+        <Pressable
+          onPress={() => setShowMore(prev => !prev)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMore }}
+          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         >
-          <View style={styles.header}>
-            <Text style={styles.title}>✦ AstroLog</Text>
-            <Text style={styles.description}>오늘의 밤하늘을 기록하다</Text>
-          </View>
-
-          <Text style={styles.sectionTitle}>오늘의 관측 환경</Text>
-
-          <View style={styles.cardGrid}>
-            {visibleData.map(item => (
-              <WeatherCard key={item.id} label={item.label} value={item.value} />
-            ))}
-          </View>
-
-          <Pressable
-            onPress={() => setShowMore(prev => !prev)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showMore }}
-            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          >
-            <Text style={styles.buttonText}>{showMore ? "접기 ↑" : "더 보기 ↓"}</Text>
-          </Pressable>
-        </ScrollView>
-
-        <StatusBar style="light" />
-      </SafeAreaView>
-    </SafeAreaProvider>
+          <Text style={styles.buttonText}>{showMore ? "접기 ↑" : "더 보기 ↓"}</Text>
+        </Pressable>
+      </ScrollView>
+    </View>
   );
 }
 
