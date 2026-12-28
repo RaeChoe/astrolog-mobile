@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter, Link } from "expo-router";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import {
   ActivityIndicator,
@@ -84,6 +85,19 @@ export default function ObjectDetailPage() {
     }
   }
 
+  const backButton = (
+    <Pressable
+      style={styles.backButton}
+      onPress={handleBack}
+      accessibilityRole="button"
+      accessibilityLabel="뒤로 가기"
+    >
+      <Ionicons name="arrow-back" size={20} color={COLORS.text} />
+
+      <Text style={styles.backText}>뒤로</Text>
+    </Pressable>
+  );
+
   const infoItems = object
     ? [
         {
@@ -111,123 +125,197 @@ export default function ObjectDetailPage() {
 
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
-      <Pressable
-        style={styles.backButton}
-        onPress={handleBack}
-        accessibilityRole="button"
-        accessibilityLabel="뒤로 가기"
-      >
-        <Ionicons name="arrow-back" size={22} color={COLORS.text} />
+      {loading || error || !object ? (
+        <>
+          <View style={styles.normalHeader}>{backButton}</View>
 
-        <Text style={styles.backText}>뒤로</Text>
-      </Pressable>
+          <View style={styles.empty}>
+            {loading ? (
+              <ActivityIndicator size="large" color={COLORS.primary} />
+            ) : error ? (
+              <>
+                <Text style={styles.description}>천체 정보를 불러오지 못했습니다.</Text>
 
-      {loading ? (
-        <View style={styles.empty}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-        </View>
-      ) : error ? (
-        <View style={styles.empty}>
-          <Text style={styles.description}>천체 정보를 불러오지 못했습니다.</Text>
+                <Pressable
+                  onPress={() => setRetryCount(prev => prev + 1)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.retryText}>다시 시도하기</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Text style={styles.description}>천체를 찾을 수 없습니다.</Text>
+            )}
+          </View>
+        </>
+      ) : (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* 천체 배경 이미지 영역 */}
+          <View style={styles.hero}>
+            <Image
+              source={getCelestialImageSource(object, "detail")}
+              style={styles.heroImage}
+              resizeMode="cover"
+            />
 
-          <Pressable onPress={() => setRetryCount(prev => prev + 1)} accessibilityRole="button">
-            <Text style={styles.catalog}>다시 시도하기</Text>
-          </Pressable>
-        </View>
-      ) : object ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Image
-            source={getCelestialImageSource(object, "detail")}
-            style={styles.image}
-            resizeMode="contain"
-          />
+            {/* 그라데이션 오버레이 */}
+            <LinearGradient
+              colors={[
+                "rgba(8, 11, 22, 0.3)",
+                "rgba(8, 11, 22, 0)",
+                "rgba(8, 11, 22, 0.5)",
+                COLORS.background,
+              ]}
+              locations={[0, 0.25, 0.6, 0.95]}
+              style={styles.heroGradient}
+              pointerEvents="none"
+            />
 
-          {object.external_id === "sirius" && (
-            <Link href={SIRIUS_CREDIT.url} style={styles.credit}>
-              {SIRIUS_CREDIT.text}
-            </Link>
-          )}
+            {/* 뒤로 가기 */}
+            <View style={styles.heroHeader}>{backButton}</View>
 
-          <Text style={styles.catalog}>{object.catalog_name}</Text>
+            {/* 천체 이름 */}
+            <View style={styles.heroContent}>
+              <Text style={styles.catalog}>
+                {object.catalog_name?.trim() || "CELESTIAL OBJECT"}
+              </Text>
 
-          <Text style={styles.title}>{object.name_en}</Text>
+              <Text style={styles.title}>
+                {object.name_en || object.catalog_name || object.name_ko}
+              </Text>
 
-          <Text style={styles.nameKo}>{object.name_ko}</Text>
+              <Text style={styles.nameKo}>{object.name_ko}</Text>
+            </View>
+          </View>
 
-          <Text style={styles.description}>{object.description}</Text>
+          {/* 본문 영역 */}
+          <View style={styles.content}>
+            {object.external_id === "sirius" && (
+              <Link href={SIRIUS_CREDIT.url} style={styles.credit}>
+                {SIRIUS_CREDIT.text}
+              </Link>
+            )}
 
-          <View style={styles.infoPanel}>
-            <Text style={styles.sectionTitle}>천체 기본 정보</Text>
+            <Text style={styles.description}>{object.description}</Text>
 
-            {infoItems.map(item => (
-              <View key={item.label} style={styles.infoRow}>
-                <Text style={styles.label}>{item.label}</Text>
+            <View style={styles.infoPanel}>
+              <Text style={styles.sectionTitle}>천체 기본 정보</Text>
 
-                <Text style={styles.value}>{item.value ?? "-"}</Text>
-              </View>
-            ))}
+              {infoItems.map(item => (
+                <View key={item.label} style={styles.infoRow}>
+                  <Text style={styles.label}>{item.label}</Text>
+
+                  <Text style={styles.value}>{item.value ?? "-"}</Text>
+                </View>
+              ))}
+            </View>
           </View>
         </ScrollView>
-      ) : (
-        <View style={styles.empty}>
-          <Text style={styles.title}>천체를 찾을 수 없습니다.</Text>
-        </View>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    paddingBottom: 32,
+  },
+
+  // Hero 영역
+  hero: {
+    position: "relative",
+    width: "100%",
+    minHeight: 380,
+    justifyContent: "flex-end",
+    backgroundColor: COLORS.background,
+    overflow: "hidden",
+  },
+  heroImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+  },
+  heroHeader: {
+    position: "absolute",
+    top: 16,
+    left: 20,
+    zIndex: 2,
+  },
+  heroContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+    zIndex: 1,
+  },
+  heroGradient: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+
+  // 뒤로가기
+  normalHeader: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    alignItems: "flex-start",
+  },
   backButton: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    backgroundColor: "rgba(8, 11, 22, 0.7)",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
   },
   backText: {
-    fontSize: 15,
+    fontSize: 14,
     color: COLORS.text,
   },
-  content: {
-    paddingHorizontal: 20,
-    paddingBottom: 32,
-  },
-  image: {
-    width: "100%",
-    height: 260,
-    backgroundColor: COLORS.black,
-    borderRadius: 16,
-  },
-  credit: {
-    color: COLORS.textMuted,
-    fontSize: 10,
-    lineHeight: 15,
-    marginTop: 8,
-  },
+
+  // 천체 이름
   catalog: {
     color: COLORS.primary,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "bold",
-    marginTop: 24,
+    letterSpacing: 1.5,
   },
   title: {
     color: COLORS.text,
-    fontSize: 32,
+    fontSize: 38,
     fontWeight: "bold",
     marginTop: 8,
   },
   nameKo: {
     color: COLORS.textSecondary,
-    fontSize: 20,
+    fontSize: 21,
     marginTop: 6,
+  },
+
+  // 본문
+  content: {
+    paddingHorizontal: 20,
+  },
+  credit: {
+    color: COLORS.textMuted,
+    fontSize: 10,
+    lineHeight: 15,
+    marginBottom: 12,
   },
   description: {
     color: COLORS.textMuted,
     fontSize: 15,
     lineHeight: 24,
-    marginTop: 20,
+    marginTop: 8,
   },
+
+  // 기본 정보 패널
   infoPanel: {
     backgroundColor: COLORS.surface,
     borderColor: COLORS.border,
@@ -260,10 +348,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: "right",
   },
+
+  // 로딩 및 오류 상태
   empty: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
+  },
+  retryText: {
+    color: COLORS.primary,
+    fontSize: 14,
+    marginTop: 20,
   },
 });

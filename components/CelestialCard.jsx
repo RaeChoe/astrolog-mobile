@@ -5,7 +5,7 @@ import { getCelestialImageSource } from "../lib/celestial/images";
 
 export default function CelestialCard({ object, onPress }) {
   const displayName =
-    object.name_en?.trim() || object.catalog_name?.trim() || object.name_ko || "-";
+    object.catalog_name?.trim() || object.name_en?.trim() || object.name_ko || "-";
 
   return (
     <Pressable
