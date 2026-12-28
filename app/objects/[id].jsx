@@ -1,11 +1,22 @@
+import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter, Link } from "expo-router";
+
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import Screen from "../../components/Screen";
 import { COLORS } from "../../constants/theme";
-import { celestialObjects } from "../../data/celestialObjects";
+import { getCelestialObject } from "../../lib/celestial/objects";
+import { getCelestialImageSource, SIRIUS_CREDIT } from "../../lib/celestial/images";
 
 const TYPE_LABELS = {
   planet: "행성",
@@ -24,10 +35,46 @@ const COLLECTION_LABELS = {
 
 export default function ObjectDetailPage() {
   const router = useRouter();
-
   const { id } = useLocalSearchParams();
 
-  const object = celestialObjects.find(item => String(item.id) === id);
+  const [object, setObject] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadObject() {
+      setLoading(true);
+      setError(false);
+      setObject(null);
+
+      try {
+        const data = await getCelestialObject(id);
+
+        if (active) {
+          setObject(data);
+        }
+      } catch (error) {
+        console.error("천체 상세 조회 오류:", error);
+
+        if (active) {
+          setError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadObject();
+
+    return () => {
+      active = false;
+    };
+  }, [id, retryCount]);
 
   function handleBack() {
     if (router.canGoBack()) {
@@ -36,6 +83,31 @@ export default function ObjectDetailPage() {
       router.replace("/explore");
     }
   }
+
+  const infoItems = object
+    ? [
+        {
+          label: "분류",
+          value: TYPE_LABELS[object.type],
+        },
+        {
+          label: "컬렉션",
+          value: COLLECTION_LABELS[object.collection_group],
+        },
+        {
+          label: "카탈로그",
+          value: object.catalog_name,
+        },
+        {
+          label: "거리",
+          value: object.distance,
+        },
+        {
+          label: "겉보기 등급",
+          value: object.magnitude,
+        },
+      ]
+    : [];
 
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
@@ -46,16 +118,33 @@ export default function ObjectDetailPage() {
         accessibilityLabel="뒤로 가기"
       >
         <Ionicons name="arrow-back" size={22} color={COLORS.text} />
+
         <Text style={styles.backText}>뒤로</Text>
       </Pressable>
 
-      {object ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Image source={object.image} style={styles.image} resizeMode="contain" />
+      {loading ? (
+        <View style={styles.empty}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View>
+      ) : error ? (
+        <View style={styles.empty}>
+          <Text style={styles.description}>천체 정보를 불러오지 못했습니다.</Text>
 
-          {object.image_credit && (
-            <Link href={object.image_source} style={styles.credit}>
-              {object.image_credit}
+          <Pressable onPress={() => setRetryCount(prev => prev + 1)} accessibilityRole="button">
+            <Text style={styles.catalog}>다시 시도하기</Text>
+          </Pressable>
+        </View>
+      ) : object ? (
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <Image
+            source={getCelestialImageSource(object, "detail")}
+            style={styles.image}
+            resizeMode="contain"
+          />
+
+          {object.external_id === "sirius" && (
+            <Link href={SIRIUS_CREDIT.url} style={styles.credit}>
+              {SIRIUS_CREDIT.text}
             </Link>
           )}
 
@@ -70,20 +159,13 @@ export default function ObjectDetailPage() {
           <View style={styles.infoPanel}>
             <Text style={styles.sectionTitle}>천체 기본 정보</Text>
 
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>분류</Text>
-              <Text style={styles.value}>{TYPE_LABELS[object.type] || "-"}</Text>
-            </View>
+            {infoItems.map(item => (
+              <View key={item.label} style={styles.infoRow}>
+                <Text style={styles.label}>{item.label}</Text>
 
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>컬렉션</Text>
-              <Text style={styles.value}>{COLLECTION_LABELS[object.collection_group] || "-"}</Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.label}>카탈로그</Text>
-              <Text style={styles.value}>{object.catalog_name}</Text>
-            </View>
+                <Text style={styles.value}>{item.value ?? "-"}</Text>
+              </View>
+            ))}
           </View>
         </ScrollView>
       ) : (

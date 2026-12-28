@@ -1,21 +1,25 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "../constants/theme";
+import { getCelestialImageSource } from "../lib/celestial/images";
 
 export default function CelestialCard({ object, onPress }) {
+  const displayName =
+    object.name_en?.trim() || object.catalog_name?.trim() || object.name_ko || "-";
+
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${object.name_ko} 상세 정보`}
+      accessibilityLabel={`${object.name_ko || displayName} 상세 정보`}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
-      <Image source={object.image} style={styles.image} resizeMode="cover" />
+      <Image source={getCelestialImageSource(object)} style={styles.image} resizeMode="cover" />
 
       <View style={styles.content}>
-        <Text style={styles.name}>{object.catalog_name}</Text>
+        <Text style={styles.name}>{displayName}</Text>
 
-        <Text style={styles.nameKo}>{object.name_ko}</Text>
+        <Text style={styles.nameKo}>{object.name_ko || "-"}</Text>
       </View>
     </Pressable>
   );

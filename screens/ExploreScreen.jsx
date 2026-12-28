@@ -1,22 +1,67 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { COLORS } from "../constants/theme";
-import { celestialObjects } from "../data/celestialObjects";
+import { getCelestialObjects } from "../lib/celestial/objects";
 import CelestialCard from "../components/CelestialCard";
 
 export default function ExploreScreen() {
   const router = useRouter();
+
+  const [objects, setObjects] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadObjects() {
+      setLoading(true);
+      setError(false);
+
+      try {
+        const data = await getCelestialObjects();
+
+        if (active) {
+          setObjects(data);
+        }
+      } catch (error) {
+        console.error("천체 조회 오류:", error);
+
+        if (active) {
+          setError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadObjects();
+
+    return () => {
+      active = false;
+    };
+  }, [retryCount]);
 
   const search = searchTerm.trim().toLowerCase();
 
-  const filteredObjects = celestialObjects.filter(object => {
-    return (
-      object.catalog_name.toLowerCase().includes(search) ||
-      object.name_en.toLowerCase().includes(search) ||
-      object.name_ko.toLowerCase().includes(search)
+  const filteredObjects = objects.filter(object => {
+    return [object.catalog_name, object.name_en, object.name_ko].some(name =>
+      (name ?? "").toLowerCase().includes(search),
     );
   });
 
@@ -41,30 +86,43 @@ export default function ExploreScreen() {
           returnKeyType="search"
         />
 
-        <Text style={styles.resultCount}>{filteredObjects.length}개의 천체</Text>
+        <Text style={styles.resultCount}>
+          {loading ? "불러오는 중..." : error ? "조회 실패" : `${filteredObjects.length}개의 천체`}
+        </Text>
       </View>
 
-      <FlatList
-        data={filteredObjects}
-        keyExtractor={item => String(item.id)}
-        renderItem={({ item }) => (
-          <CelestialCard
-            object={item}
-            onPress={() =>
-              router.push({
-                pathname: "/objects/[id]",
-                params: { id: String(item.id) },
-              })
-            }
-          />
-        )}
-        numColumns={2}
-        columnWrapperStyle={styles.cardRow}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.emptyText}>검색 결과가 없습니다.</Text>}
-      />
+      {loading ? (
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      ) : error ? (
+        <Pressable onPress={() => setRetryCount(prev => prev + 1)} accessibilityRole="button">
+          <Text style={styles.emptyText}>
+            천체 정보를 불러오지 못했습니다.
+            {"\n\n"}다시 시도하기
+          </Text>
+        </Pressable>
+      ) : (
+        <FlatList
+          data={filteredObjects}
+          keyExtractor={item => String(item.id)}
+          renderItem={({ item }) => (
+            <CelestialCard
+              object={item}
+              onPress={() =>
+                router.push({
+                  pathname: "/objects/[id]",
+                  params: { id: String(item.id) },
+                })
+              }
+            />
+          )}
+          numColumns={2}
+          columnWrapperStyle={styles.cardRow}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={<Text style={styles.emptyText}>검색 결과가 없습니다.</Text>}
+        />
+      )}
     </View>
   );
 }
