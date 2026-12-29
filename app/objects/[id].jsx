@@ -16,6 +16,7 @@ import {
 
 import Screen from "../../components/Screen";
 import FavoriteButton from "../../components/FavoriteButton";
+import CurrentObservation from "../../components/CurrentObservation";
 
 import { COLORS } from "../../constants/theme";
 import { getCelestialObject } from "../../lib/celestial/objects";
@@ -235,6 +236,8 @@ export default function ObjectDetailPage() {
                 </View>
               ))}
             </View>
+
+            <CurrentObservation externalId={object.external_id} />
           </View>
         </ScrollView>
       )}

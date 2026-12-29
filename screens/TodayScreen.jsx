@@ -13,6 +13,8 @@ import WeeklyEvents from "../components/WeeklyEvents";
 import { getTodaySkyData } from "../lib/astronomy/today";
 import { getCurrentLocation } from "../lib/location";
 
+import { useObserverLocation } from "../contexts/LocationContext";
+
 const MOON_PHASE_ICONS = {
   삭: "🌑",
   초승달: "🌒",
@@ -153,7 +155,7 @@ export default function TodayScreen() {
 
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const [location, setLocation] = useState(null);
+  const { location, setLocation } = useObserverLocation();
 
   const [locationLoading, setLocationLoading] = useState(false);
 
