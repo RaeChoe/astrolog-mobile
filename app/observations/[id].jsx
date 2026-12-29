@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
@@ -11,6 +11,8 @@ import {
   Text,
   View,
   useWindowDimensions,
+  Alert,
+  BackHandler,
 } from "react-native";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -20,20 +22,86 @@ import Screen from "../../components/Screen";
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
 
-import { getObservation, EQUIPMENT_LABELS } from "../../lib/observations";
+import { getObservation, deleteObservation, EQUIPMENT_LABELS } from "../../lib/observations";
 
 export default function ObservationDetailPage() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const { user, loading } = useAuth();
 
+  const [deleting, setDeleting] = useState(false);
+  const deletingRef = useRef(false);
+
   function handleBack() {
+    if (deletingRef.current) return;
+
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace("/observations");
     }
   }
+
+  function handleDelete() {
+    if (deletingRef.current || !user) return;
+
+    Alert.alert(
+      "관측 기록 삭제",
+      "이 관측 기록을 삭제할까요?\n첨부한 사진도 함께 삭제되며 복구할 수 없습니다.",
+      [
+        {
+          text: "취소",
+          style: "cancel",
+        },
+        {
+          text: "삭제",
+          style: "destructive",
+          onPress: executeDelete,
+        },
+      ],
+      {
+        cancelable: true,
+      },
+    );
+  }
+
+  async function executeDelete() {
+    if (deletingRef.current || !user) return;
+
+    deletingRef.current = true;
+    setDeleting(true);
+
+    try {
+      const result = await deleteObservation(id, user.id);
+
+      router.dismissTo("/observations");
+
+      if (result.cleanupFailed) {
+        Alert.alert(
+          "관측 기록 삭제 완료",
+          "기록은 삭제되었지만 일부 사진 파일을 정리하지 못했습니다.",
+        );
+      }
+    } catch (error) {
+      console.error("관측 기록 삭제 오류:", error.message);
+
+      Alert.alert("삭제 실패", "관측 기록을 삭제하지 못했습니다. 다시 시도해주세요.");
+    } finally {
+      deletingRef.current = false;
+      setDeleting(false);
+    }
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        () => deletingRef.current,
+      );
+
+      return () => subscription.remove();
+    }, []),
+  );
 
   return (
     <Screen edges={["top", "left", "right", "bottom"]}>
@@ -62,13 +130,19 @@ export default function ObservationDetailPage() {
           </Pressable>
         </View>
       ) : (
-        <ObservationDetail key={`${user.id}:${id}`} id={id} userId={user.id} />
+        <ObservationDetail
+          key={`${user.id}:${id}`}
+          id={id}
+          userId={user.id}
+          deleting={deleting}
+          onDelete={handleDelete}
+        />
       )}
     </Screen>
   );
 }
 
-function ObservationDetail({ id, userId }) {
+function ObservationDetail({ id, userId, deleting, onDelete }) {
   const router = useRouter();
   const { width } = useWindowDimensions();
 
@@ -182,20 +256,45 @@ function ObservationDetail({ id, userId }) {
 
         <Text style={styles.nameKo}>{object?.name_ko}</Text>
 
-        <Pressable
-          onPress={() =>
-            router.push({
-              pathname: "/observations/edit",
-              params: { id },
-            })
-          }
-          style={({ pressed }) => [styles.editButton, pressed && { opacity: 0.7 }]}
-          accessibilityRole="button"
-        >
-          <Ionicons name="pencil-outline" size={16} color={COLORS.primary} />
+        <View style={styles.actionRow}>
+          {/* 수정 버튼 */}
+          <Pressable
+            disabled={deleting}
+            onPress={() =>
+              router.push({
+                pathname: "/observations/edit",
+                params: { id },
+              })
+            }
+            style={({ pressed }) => [
+              styles.editButton,
+              (pressed || deleting) && styles.actionPressed,
+            ]}
+            accessibilityRole="button"
+          >
+            <Ionicons name="pencil-outline" size={16} color={COLORS.primary} />
 
-          <Text style={styles.editButtonText}>수정</Text>
-        </Pressable>
+            <Text style={styles.editButtonText}>수정</Text>
+          </Pressable>
+
+          {/* 삭제 버튼 */}
+          <Pressable
+            disabled={deleting}
+            onPress={onDelete}
+            style={({ pressed }) => [styles.editButton, pressed && styles.actionPressed]}
+            accessibilityRole="button"
+            accessibilityLabel="관측 기록 삭제"
+            accessibilityState={{ disabled: deleting }}
+          >
+            {deleting ? (
+              <ActivityIndicator size="small" color="#F87171" />
+            ) : (
+              <Ionicons name="trash-outline" size={16} color="#F87171" />
+            )}
+
+            <Text style={styles.deleteButtonText}>{deleting ? "삭제 중..." : "삭제"}</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* 관측 사진 갤러리 */}
@@ -394,10 +493,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 10,
-    marginTop: 4,
   },
   editButtonText: {
     color: COLORS.primary,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  actionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 4,
+  },
+  actionPressed: {
+    opacity: 0.6,
+  },
+  deleteButtonText: {
+    color: "#F87171",
     fontSize: 13,
     fontWeight: "600",
   },
