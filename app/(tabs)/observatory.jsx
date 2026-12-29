@@ -18,6 +18,7 @@ import LoginForm from "../../components/LoginForm";
 import SignupForm from "../../components/SignupForm";
 import ProfileSummary from "../../components/ProfileSummary";
 import FavoriteList from "../../components/FavoriteList";
+import ObservatoryOverview from "../../components/ObservatoryOverview";
 
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
@@ -121,6 +122,9 @@ export default function ObservatoryPage() {
               </View>
 
               {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+
+              {/* 관측 통계 및 최근 기록 */}
+              <ObservatoryOverview key={`overview-${user.id}`} userId={user.id} />
 
               {/* 관심 천체 목록 */}
               <FavoriteList key={`favorites-${user.id}`} userId={user.id} />
