@@ -223,7 +223,9 @@ export default function TodayScreen() {
             color={location ? COLORS.primary : COLORS.textMuted}
           />
 
-          <Text style={styles.locationText}>{location ? "현재 위치 기준" : "서울 기준"}</Text>
+          <Text style={styles.locationText}>
+            {location ? `${location.label || "현재 위치"} 기준` : "서울 기준"}
+          </Text>
 
           {sky?.date && <Text style={styles.date}>· {sky.date}</Text>}
         </View>
