@@ -13,6 +13,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import CelestialPicker from "./CelestialPicker";
+import ObservationImagePicker from "./ObservationImagePicker";
 
 import { COLORS } from "../constants/theme";
 import { EQUIPMENT_LABELS } from "../lib/observations";
@@ -86,6 +87,8 @@ export default function ObservationForm({
 
   const [note, setNote] = useState(initialData?.note ?? "");
 
+  const [images, setImages] = useState([]);
+
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -155,7 +158,7 @@ export default function ObservationForm({
     };
 
     try {
-      await onSubmit(payload);
+      await onSubmit(payload, images);
     } catch {
       setErrorMessage("관측 기록을 저장하지 못했습니다. 다시 시도해주세요.");
     } finally {
@@ -334,6 +337,9 @@ export default function ObservationForm({
           textAlignVertical="top"
         />
       </Field>
+
+      {/* 관측 사진 */}
+      <ObservationImagePicker images={images} onChange={setImages} disabled={saving} />
 
       {errorMessage ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">

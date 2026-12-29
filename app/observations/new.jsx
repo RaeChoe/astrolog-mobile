@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Alert,
 } from "react-native";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -23,6 +24,7 @@ import { useAuth } from "../../contexts/AuthContext";
 
 import { getCelestialObjects } from "../../lib/celestial/objects";
 import { createObservation } from "../../lib/observations";
+import { uploadObservationImages } from "../../lib/observationImages";
 
 export default function NewObservationPage() {
   const router = useRouter();
@@ -78,16 +80,36 @@ export default function NewObservationPage() {
     }
   }
 
-  async function handleSave(payload) {
+  async function handleSave(payload, images = []) {
+    // 1. 관측 기록 생성
     const record = await createObservation(user.id, payload);
 
-    // 작성 페이지 대신 생성한 상세 페이지 표시
+    let imageUploadFailed = false;
+
+    // 2. 관측 사진 업로드
+    try {
+      await uploadObservationImages({
+        userId: user.id,
+        observationId: record.id,
+        images,
+      });
+    } catch (error) {
+      console.error("관측 사진 업로드 실패:", error.message);
+
+      imageUploadFailed = true;
+    }
+
+    // 3. 생성한 관측 기록 상세 페이지 이동
     router.replace({
       pathname: "/observations/[id]",
       params: {
         id: String(record.id),
       },
     });
+
+    if (imageUploadFailed) {
+      Alert.alert("사진 업로드 실패", "관측 기록은 저장되었지만 사진을 저장하지 못했습니다.");
+    }
   }
 
   return (
