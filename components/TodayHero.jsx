@@ -89,7 +89,7 @@ export default function TodayHero({
 
         <View style={styles.actionRow}>
           <Pressable
-            onPress={() => router.push("/explore")}
+            onPress={() => router.navigate("/explore")}
             accessibilityRole="button"
             style={({ pressed }) => [
               styles.actionButton,
@@ -103,7 +103,7 @@ export default function TodayHero({
           </Pressable>
 
           <Pressable
-            onPress={() => router.push("/observations/new")}
+            onPress={() => router.navigate("/observations")}
             accessibilityRole="button"
             style={({ pressed }) => [
               styles.actionButton,
