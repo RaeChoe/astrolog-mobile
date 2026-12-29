@@ -9,6 +9,7 @@ import { COLORS } from "../constants/theme";
 import WeatherCard from "../components/WeatherCard";
 import TonightHighlights from "../components/TonightHighlights";
 import WeeklyEvents from "../components/WeeklyEvents";
+import TodayHero from "../components/TodayHero";
 
 import { getTodaySkyData } from "../lib/astronomy/today";
 import { getCurrentLocation } from "../lib/location";
@@ -269,53 +270,14 @@ export default function TodayScreen() {
     >
       {/* HEADER */}
 
-      <View style={styles.header}>
-        <Text style={styles.brand}>✦ AstroLog</Text>
-
-        <Text style={styles.title}>오늘 밤,{"\n"}무엇을 볼까요?</Text>
-
-        <View style={styles.locationRow}>
-          <Ionicons
-            name="location-outline"
-            size={15}
-            color={location ? COLORS.primary : COLORS.textMuted}
-          />
-
-          <Text style={styles.locationText}>
-            {location ? `${location.label || "현재 위치"} 기준` : "서울 기준"}
-          </Text>
-
-          {sky?.date && <Text style={styles.date}>· {sky.date}</Text>}
-        </View>
-
-        <View style={styles.locationActions}>
-          <Pressable
-            onPress={handleUseCurrentLocation}
-            disabled={locationLoading}
-            accessibilityRole="button"
-            style={styles.locationButton}
-          >
-            <Ionicons name="locate-outline" size={15} color={COLORS.primary} />
-
-            <Text style={styles.locationButtonText}>
-              {locationLoading ? "위치 확인 중..." : location ? "위치 갱신" : "현재 위치 사용"}
-            </Text>
-          </Pressable>
-
-          {location && (
-            <Pressable
-              onPress={handleUseDefaultLocation}
-              disabled={locationLoading}
-              accessibilityRole="button"
-              style={styles.locationButton}
-            >
-              <Text style={styles.defaultLocationText}>서울 기준으로 변경</Text>
-            </Pressable>
-          )}
-        </View>
-
-        {locationMessage ? <Text style={styles.locationMessage}>{locationMessage}</Text> : null}
-      </View>
+      <TodayHero
+        sky={sky}
+        location={location}
+        locationLoading={locationLoading}
+        locationMessage={locationMessage}
+        onUseCurrentLocation={handleUseCurrentLocation}
+        onUseDefaultLocation={handleUseDefaultLocation}
+      />
 
       {/* OBSERVATION ENVIRONMENT */}
 
@@ -394,38 +356,9 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 20,
-    paddingTop: 24,
     paddingBottom: 32,
   },
-  header: {
-    marginBottom: 24,
-  },
-  brand: {
-    color: COLORS.primary,
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    lineHeight: 40,
-    color: COLORS.text,
-    marginBottom: 12,
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  locationText: {
-    fontSize: 13,
-    color: COLORS.textMuted,
-  },
-  date: {
-    fontSize: 13,
-    color: COLORS.textMuted,
-  },
+
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -495,40 +428,5 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 11,
     color: COLORS.textInactive,
-  },
-  locationActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 10,
-  },
-  locationButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    minHeight: 40,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-  },
-  locationButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: COLORS.primary,
-  },
-  defaultLocationText: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-  },
-  locationMessage: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-    lineHeight: 18,
-    marginTop: 8,
   },
 });
