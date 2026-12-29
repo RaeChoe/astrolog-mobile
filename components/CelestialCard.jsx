@@ -40,20 +40,20 @@ const styles = StyleSheet.create({
   },
   image: {
     width: "100%",
-    height: 150,
+    height: 130,
     backgroundColor: COLORS.black,
   },
   content: {
-    padding: 12,
+    padding: 10,
     gap: 4,
   },
   name: {
     color: COLORS.text,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "bold",
   },
   nameKo: {
     color: COLORS.textMuted,
-    fontSize: 13,
+    fontSize: 12,
   },
 });
