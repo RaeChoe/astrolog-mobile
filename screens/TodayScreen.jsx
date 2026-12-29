@@ -7,6 +7,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { COLORS } from "../constants/theme";
 
 import WeatherCard from "../components/WeatherCard";
+import TonightHighlights from "../components/TonightHighlights";
 
 import { getTodaySkyData } from "../lib/astronomy/today";
 import { getCurrentLocation } from "../lib/location";
@@ -324,6 +325,8 @@ export default function TodayScreen() {
       )}
 
       <Text style={styles.source}>기상 정보: 기상청 · 천문 계산: SunCalc</Text>
+
+      {sky && <TonightHighlights sky={sky} />}
     </ScrollView>
   );
 }
