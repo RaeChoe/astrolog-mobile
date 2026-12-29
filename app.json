@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "astrolog-mobile",
+    "name": "AstroLog",
     "slug": "astrolog-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,6 +15,19 @@
         {
           "locationWhenInUsePermission": "현재 위치의 관측 환경을 확인하기 위해 위치 접근 권한이 필요합니다."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#080B16",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#080B16",
+            "image": "./assets/splash-icon.png"
+          }
+        }
       ]
     ],
     "ios": {
@@ -22,9 +35,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#080B16",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.raechoe.astrolog"
