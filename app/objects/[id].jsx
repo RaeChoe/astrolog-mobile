@@ -15,6 +15,8 @@ import {
 } from "react-native";
 
 import Screen from "../../components/Screen";
+import FavoriteButton from "../../components/FavoriteButton";
+
 import { COLORS } from "../../constants/theme";
 import { getCelestialObject } from "../../lib/celestial/objects";
 import { getCelestialImageSource, SIRIUS_CREDIT } from "../../lib/celestial/images";
@@ -201,22 +203,26 @@ export default function ObjectDetailPage() {
 
             <Text style={styles.description}>{object.description}</Text>
 
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: "/observations/new",
-                  params: {
-                    object: String(object.id),
-                  },
-                })
-              }
-              style={styles.recordButton}
-              accessibilityRole="button"
-            >
-              <Ionicons name="book-outline" size={18} color={COLORS.background} />
+            <View style={styles.actionRow}>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/observations/new",
+                    params: {
+                      object: String(object.id),
+                    },
+                  })
+                }
+                style={styles.recordButton}
+                accessibilityRole="button"
+              >
+                <Ionicons name="book-outline" size={18} color={COLORS.background} />
 
-              <Text style={styles.recordButtonText}>관측 기록하기</Text>
-            </Pressable>
+                <Text style={styles.recordButtonText}>관측 기록하기</Text>
+              </Pressable>
+
+              <FavoriteButton objectId={object.id} />
+            </View>
 
             <View style={styles.infoPanel}>
               <Text style={styles.sectionTitle}>천체 기본 정보</Text>
@@ -385,7 +391,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: COLORS.primary,
-    marginTop: 16,
     paddingHorizontal: 16,
     paddingVertical: 10,
     minHeight: 44,
@@ -396,5 +401,12 @@ const styles = StyleSheet.create({
     color: "#080B16",
     fontSize: 14,
     fontWeight: "700",
+  },
+  actionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 16,
   },
 });

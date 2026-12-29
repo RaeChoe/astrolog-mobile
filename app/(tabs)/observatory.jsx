@@ -17,6 +17,7 @@ import Screen from "../../components/Screen";
 import LoginForm from "../../components/LoginForm";
 import SignupForm from "../../components/SignupForm";
 import ProfileSummary from "../../components/ProfileSummary";
+import FavoriteList from "../../components/FavoriteList";
 
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../contexts/AuthContext";
@@ -120,6 +121,9 @@ export default function ObservatoryPage() {
               </View>
 
               {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+
+              {/* 관심 천체 목록 */}
+              <FavoriteList key={`favorites-${user.id}`} userId={user.id} />
 
               {/* 로그아웃 버튼 */}
               <Pressable
