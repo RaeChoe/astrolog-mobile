@@ -1,60 +1,242 @@
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { COLORS } from "../constants/theme";
 
 import WeatherCard from "../components/WeatherCard";
 
-const weatherData = [
-  { id: 1, label: "기온", value: "5°C" },
-  { id: 2, label: "습도", value: "42%" },
-  { id: 3, label: "구름량", value: "10%" },
-  { id: 4, label: "일몰", value: "17:24" },
-  { id: 5, label: "달 위상", value: "초승달" },
-  { id: 6, label: "월출", value: "10:30" },
-  { id: 7, label: "관측 적합도", value: "4/5" },
-  { id: 8, label: "풍속", value: "2m/s" },
-  { id: 9, label: "달 조명률", value: "25%" },
-  { id: 10, label: "강수확률", value: "0%" },
-  { id: 11, label: "추천 시작", value: "21:00" },
-  { id: 12, label: "추천 종료", value: "23:30" },
-];
+import { getTodaySkyData } from "../lib/astronomy/today";
+
+function formatValue(value, unit = "") {
+  if (value === null || value === undefined) {
+    return "-";
+  }
+
+  return `${value}${unit}`;
+}
+
+function createWeatherCards(sky) {
+  return [
+    {
+      label: "기온",
+      value: formatValue(sky?.temperature, "°C"),
+    },
+    {
+      label: "하늘 상태",
+      value: sky?.condition ?? "-",
+    },
+    {
+      label: "달 위상",
+      value: sky?.moonPhase ?? "-",
+      sub: `조명률 ${formatValue(sky?.moonIllumination, "%")}`,
+    },
+    {
+      label: "일몰",
+      value: sky?.sunset ?? "-",
+      sub: "KST",
+    },
+    {
+      label: "월출",
+      value: sky?.moonrise ?? "-",
+      sub: "KST",
+    },
+    {
+      label: "관측 적합도",
+      value: sky?.observationCondition?.label ?? "-",
+      sub: sky?.observationCondition?.score ? `${sky.observationCondition.score} / 5` : "-",
+    },
+    {
+      label: "습도",
+      value: formatValue(sky?.humidity, "%"),
+    },
+    {
+      label: "풍속",
+      value: formatValue(sky?.windSpeed, "m/s"),
+    },
+    {
+      label: "강수확률",
+      value: sky?.source === "live" ? formatValue(sky.precipitationProbability, "%") : "-",
+    },
+    {
+      label: "추천 관측 시간",
+      value: sky?.recommendation?.available
+        ? sky.recommendation.start
+        : sky?.source === "live"
+          ? "추천 없음"
+          : "-",
+      sub: sky?.recommendation?.available ? `~ ${sky.recommendation.end}` : "기상 조건 기준",
+    },
+  ];
+}
 
 export default function TodayScreen() {
+  const [sky, setSky] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
+
   const [showMore, setShowMore] = useState(false);
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    let active = true;
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 15000);
+
+    async function loadSky() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await getTodaySkyData({
+          signal: controller.signal,
+        });
+
+        if (active) {
+          setSky(data);
+        }
+      } catch (err) {
+        if (active) {
+          setSky(null);
+
+          setError(
+            err.name === "AbortError"
+              ? "응답 시간이 초과되었습니다. 다시 시도해주세요."
+              : "관측 환경 정보를 불러오지 못했습니다.",
+          );
+        }
+      } finally {
+        clearTimeout(timeout);
+
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadSky();
+
+    return () => {
+      active = false;
+
+      clearTimeout(timeout);
+
+      controller.abort();
+    };
+  }, [refreshKey]);
+
+  function handleRefresh() {
+    setLoading(true);
+    setRefreshKey(prev => prev + 1);
+  }
+
+  const weatherData = createWeatherCards(sky);
 
   const visibleData = showMore ? weatherData : weatherData.slice(0, 4);
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Text style={styles.title}>✦ AstroLog</Text>
-          <Text style={styles.description}>오늘의 밤하늘을 기록하다</Text>
-        </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={loading}
+          onRefresh={handleRefresh}
+          colors={[COLORS.primary]}
+          tintColor={COLORS.primary}
+          progressBackgroundColor={COLORS.surface}
+        />
+      }
+    >
+      {/* HEADER */}
 
+      <View style={styles.header}>
+        <Text style={styles.brand}>✦ AstroLog</Text>
+
+        <Text style={styles.title}>오늘 밤,{"\n"}무엇을 볼까요?</Text>
+
+        <View style={styles.locationRow}>
+          <Ionicons name="location-outline" size={15} color={COLORS.textMuted} />
+
+          <Text style={styles.locationText}>서울 기준</Text>
+
+          {sky?.date && <Text style={styles.date}>· {sky.date}</Text>}
+        </View>
+      </View>
+
+      {/* OBSERVATION ENVIRONMENT */}
+
+      <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>오늘의 관측 환경</Text>
 
-        <View style={styles.cardGrid}>
-          {visibleData.map(item => (
-            <WeatherCard key={item.id} label={item.label} value={item.value} />
-          ))}
-        </View>
-
         <Pressable
-          onPress={() => setShowMore(prev => !prev)}
+          onPress={handleRefresh}
+          disabled={loading}
           accessibilityRole="button"
-          accessibilityState={{ expanded: showMore }}
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          accessibilityLabel="관측 환경 새로고침"
+          style={styles.refreshButton}
         >
-          <Text style={styles.buttonText}>{showMore ? "접기 ↑" : "더 보기 ↓"}</Text>
+          <Ionicons
+            name="refresh-outline"
+            size={20}
+            color={loading ? COLORS.textInactive : COLORS.textMuted}
+          />
         </Pressable>
-      </ScrollView>
-    </View>
+      </View>
+
+      {loading && !sky && <Text style={styles.notice}>관측 환경을 불러오는 중...</Text>}
+
+      {sky?.source === "fallback" && (
+        <Text style={styles.notice}>기상 정보를 불러오지 못했습니다. 천문 정보만 표시합니다.</Text>
+      )}
+
+      {error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.notice}>{error}</Text>
+
+          <Pressable onPress={handleRefresh} accessibilityRole="button" style={styles.retryButton}>
+            <Text style={styles.retryText}>다시 시도</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <View style={styles.cardGrid}>
+            {visibleData.map(item => (
+              <WeatherCard key={item.label} label={item.label} value={item.value} sub={item.sub} />
+            ))}
+          </View>
+
+          <Pressable
+            onPress={() => setShowMore(prev => !prev)}
+            accessibilityRole="button"
+            accessibilityState={{
+              expanded: showMore,
+            }}
+            style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.moreText}>{showMore ? "접기" : "관측 환경 더 보기"}</Text>
+
+            <Ionicons
+              name={showMore ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={COLORS.textMuted}
+            />
+          </Pressable>
+        </>
+      )}
+
+      <Text style={styles.source}>기상 정보: 기상청 · 천문 계산: SunCalc</Text>
+    </ScrollView>
   );
 }
 
@@ -63,51 +245,108 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  scrollView: {
-    flex: 1,
-  },
   content: {
     paddingHorizontal: 20,
     paddingTop: 24,
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
   header: {
-    marginBottom: 32,
+    marginBottom: 24,
+  },
+  brand: {
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 16,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
+    fontSize: 30,
+    fontWeight: "700",
+    lineHeight: 40,
     color: COLORS.text,
+    marginBottom: 12,
   },
-  description: {
-    marginTop: 8,
-    fontSize: 14,
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  locationText: {
+    fontSize: 13,
     color: COLORS.textMuted,
+  },
+  date: {
+    fontSize: 13,
+    color: COLORS.textMuted,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: "700",
     color: COLORS.text,
-    marginBottom: 16,
+  },
+  refreshButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
   },
   cardGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    gap: 10,
   },
-  button: {
-    backgroundColor: COLORS.border,
-    borderRadius: 12,
-    padding: 14,
+  moreButton: {
+    flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    marginTop: 16,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    paddingVertical: 12,
+    marginTop: 12,
   },
-  buttonPressed: {
+  moreText: {
+    fontSize: 13,
+    color: COLORS.textMuted,
+  },
+  pressed: {
     opacity: 0.6,
   },
-  buttonText: {
-    color: COLORS.textSecondary,
+  notice: {
+    color: COLORS.textMuted,
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  errorBox: {
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+  },
+  retryButton: {
+    alignSelf: "flex-start",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: COLORS.border,
+  },
+  retryText: {
+    color: COLORS.primary,
     fontSize: 14,
-    fontWeight: "bold",
+    fontWeight: "600",
+  },
+  source: {
+    marginTop: 12,
+    fontSize: 11,
+    color: COLORS.textInactive,
   },
 });
