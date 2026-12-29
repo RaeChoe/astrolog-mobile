@@ -9,6 +9,18 @@ import { COLORS } from "../constants/theme";
 import WeatherCard from "../components/WeatherCard";
 
 import { getTodaySkyData } from "../lib/astronomy/today";
+import { getCurrentLocation } from "../lib/location";
+
+const MOON_PHASE_ICONS = {
+  삭: "🌑",
+  초승달: "🌒",
+  상현달: "🌓",
+  "차오르는 달": "🌔",
+  보름달: "🌕",
+  "기우는 달": "🌖",
+  하현달: "🌗",
+  그믐달: "🌘",
+};
 
 function formatValue(value, unit = "") {
   if (value === null || value === undefined) {
@@ -31,6 +43,7 @@ function createWeatherCards(sky) {
     {
       label: "달 위상",
       value: sky?.moonPhase ?? "-",
+      icon: MOON_PHASE_ICONS[sky?.moonPhase],
       sub: `조명률 ${formatValue(sky?.moonIllumination, "%")}`,
     },
     {
@@ -83,6 +96,12 @@ export default function TodayScreen() {
 
   const [refreshKey, setRefreshKey] = useState(0);
 
+  const [location, setLocation] = useState(null);
+
+  const [locationLoading, setLocationLoading] = useState(false);
+
+  const [locationMessage, setLocationMessage] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -99,6 +118,7 @@ export default function TodayScreen() {
       try {
         const data = await getTodaySkyData({
           signal: controller.signal,
+          location,
         });
 
         if (active) {
@@ -132,11 +152,41 @@ export default function TodayScreen() {
 
       controller.abort();
     };
-  }, [refreshKey]);
+  }, [refreshKey, location]);
 
   function handleRefresh() {
     setLoading(true);
     setRefreshKey(prev => prev + 1);
+  }
+
+  async function handleUseCurrentLocation() {
+    if (locationLoading) {
+      return;
+    }
+
+    setLocationLoading(true);
+    setLocationMessage("");
+
+    try {
+      const currentLocation = await getCurrentLocation();
+
+      setSky(null);
+      setError("");
+      setLoading(true);
+      setLocation(currentLocation);
+    } catch (err) {
+      setLocationMessage(err.message || "현재 위치를 확인하지 못했습니다.");
+    } finally {
+      setLocationLoading(false);
+    }
+  }
+
+  function handleUseDefaultLocation() {
+    setLocationMessage("");
+    setSky(null);
+    setError("");
+    setLoading(true);
+    setLocation(null);
   }
 
   const weatherData = createWeatherCards(sky);
@@ -166,12 +216,44 @@ export default function TodayScreen() {
         <Text style={styles.title}>오늘 밤,{"\n"}무엇을 볼까요?</Text>
 
         <View style={styles.locationRow}>
-          <Ionicons name="location-outline" size={15} color={COLORS.textMuted} />
+          <Ionicons
+            name="location-outline"
+            size={15}
+            color={location ? COLORS.primary : COLORS.textMuted}
+          />
 
-          <Text style={styles.locationText}>서울 기준</Text>
+          <Text style={styles.locationText}>{location ? "현재 위치 기준" : "서울 기준"}</Text>
 
           {sky?.date && <Text style={styles.date}>· {sky.date}</Text>}
         </View>
+
+        <View style={styles.locationActions}>
+          <Pressable
+            onPress={handleUseCurrentLocation}
+            disabled={locationLoading}
+            accessibilityRole="button"
+            style={styles.locationButton}
+          >
+            <Ionicons name="locate-outline" size={15} color={COLORS.primary} />
+
+            <Text style={styles.locationButtonText}>
+              {locationLoading ? "위치 확인 중..." : location ? "위치 갱신" : "현재 위치 사용"}
+            </Text>
+          </Pressable>
+
+          {location && (
+            <Pressable
+              onPress={handleUseDefaultLocation}
+              disabled={locationLoading}
+              accessibilityRole="button"
+              style={styles.locationButton}
+            >
+              <Text style={styles.defaultLocationText}>서울 기준으로 변경</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {locationMessage ? <Text style={styles.locationMessage}>{locationMessage}</Text> : null}
       </View>
 
       {/* OBSERVATION ENVIRONMENT */}
@@ -212,7 +294,13 @@ export default function TodayScreen() {
         <>
           <View style={styles.cardGrid}>
             {visibleData.map(item => (
-              <WeatherCard key={item.label} label={item.label} value={item.value} sub={item.sub} />
+              <WeatherCard
+                key={item.label}
+                label={item.label}
+                value={item.value}
+                sub={item.sub}
+                icon={item.icon}
+              />
             ))}
           </View>
 
@@ -348,5 +436,40 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 11,
     color: COLORS.textInactive,
+  },
+  locationActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 10,
+  },
+  locationButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minHeight: 40,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+  },
+  locationButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: COLORS.primary,
+  },
+  defaultLocationText: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+  },
+  locationMessage: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    lineHeight: 18,
+    marginTop: 8,
   },
 });
