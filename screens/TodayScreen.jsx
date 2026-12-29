@@ -32,15 +32,55 @@ function formatValue(value, unit = "") {
   return `${value}${unit}`;
 }
 
+function getWeatherVisual(condition = "") {
+  if (condition.includes("눈")) {
+    return {
+      symbol: "snow-outline",
+      color: "#BAE6FD",
+    };
+  }
+
+  if (condition.includes("비") || condition.includes("소나기")) {
+    return {
+      symbol: "rainy-outline",
+      color: "#60A5FA",
+    };
+  }
+
+  if (condition === "맑음") {
+    return {
+      symbol: "sunny-outline",
+      color: "#FBBF24",
+    };
+  }
+
+  if (condition.includes("구름")) {
+    return {
+      symbol: "partly-sunny-outline",
+      color: "#94A3B8",
+    };
+  }
+
+  return {
+    symbol: "cloudy-outline",
+    color: "#94A3B8",
+  };
+}
+
 function createWeatherCards(sky) {
+  const weatherVisual = getWeatherVisual(sky?.condition);
+
   return [
     {
       label: "기온",
       value: formatValue(sky?.temperature, "°C"),
+      symbol: "thermometer-outline",
+      color: "#FB923C",
     },
     {
       label: "하늘 상태",
       value: sky?.condition ?? "-",
+      ...weatherVisual,
     },
     {
       label: "달 위상",
@@ -51,29 +91,42 @@ function createWeatherCards(sky) {
     {
       label: "일몰",
       value: sky?.sunset ?? "-",
+      symbol: "sunny-outline",
+      color: "#FB923C",
       sub: "KST",
     },
     {
       label: "월출",
       value: sky?.moonrise ?? "-",
+      symbol: "moon-outline",
+      color: "#A5B4FC",
       sub: "KST",
     },
     {
       label: "관측 적합도",
       value: sky?.observationCondition?.label ?? "-",
+      symbol: "eye-outline",
+      color: "#4ADE80",
+      score: sky?.observationCondition?.score,
       sub: sky?.observationCondition?.score ? `${sky.observationCondition.score} / 5` : "-",
     },
     {
       label: "습도",
       value: formatValue(sky?.humidity, "%"),
+      symbol: "water-outline",
+      color: "#60A5FA",
     },
     {
       label: "풍속",
       value: formatValue(sky?.windSpeed, "m/s"),
+      symbol: "speedometer-outline",
+      color: "#94A3B8",
     },
     {
       label: "강수확률",
       value: sky?.source === "live" ? formatValue(sky.precipitationProbability, "%") : "-",
+      symbol: "umbrella-outline",
+      color: "#60A5FA",
     },
     {
       label: "추천 관측 시간",
@@ -83,6 +136,8 @@ function createWeatherCards(sky) {
           ? "추천 없음"
           : "-",
       sub: sky?.recommendation?.available ? `~ ${sky.recommendation.end}` : "기상 조건 기준",
+      symbol: "time-outline",
+      color: COLORS.primary,
     },
   ];
 }
@@ -298,13 +353,7 @@ export default function TodayScreen() {
         <>
           <View style={styles.cardGrid}>
             {visibleData.map(item => (
-              <WeatherCard
-                key={item.label}
-                label={item.label}
-                value={item.value}
-                sub={item.sub}
-                icon={item.icon}
-              />
+              <WeatherCard key={item.label} {...item} />
             ))}
           </View>
 
