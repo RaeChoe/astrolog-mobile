@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import {
   ActivityIndicator,
@@ -69,6 +69,7 @@ export default function ObservationDetailPage() {
 }
 
 function ObservationDetail({ id, userId }) {
+  const router = useRouter();
   const { width } = useWindowDimensions();
 
   const [observation, setObservation] = useState(null);
@@ -76,37 +77,39 @@ function ObservationDetail({ id, userId }) {
   const [error, setError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  useEffect(() => {
-    let active = true;
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
 
-    async function loadObservation() {
-      setLoading(true);
-      setError(false);
-      setObservation(null);
+      async function loadObservation() {
+        setLoading(true);
+        setError(false);
+        setObservation(null);
 
-      try {
-        const data = await getObservation(id, userId);
+        try {
+          const data = await getObservation(id, userId);
 
-        if (active) {
-          setObservation(data);
-        }
-      } catch {
-        if (active) {
-          setError(true);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
+          if (active) {
+            setObservation(data);
+          }
+        } catch {
+          if (active) {
+            setError(true);
+          }
+        } finally {
+          if (active) {
+            setLoading(false);
+          }
         }
       }
-    }
 
-    loadObservation();
+      loadObservation();
 
-    return () => {
-      active = false;
-    };
-  }, [id, userId, retryCount]);
+      return () => {
+        active = false;
+      };
+    }, [id, userId, retryCount]),
+  );
 
   if (loading) {
     return <ActivityIndicator size="large" color={COLORS.primary} />;
@@ -178,6 +181,21 @@ function ObservationDetail({ id, userId }) {
         </Text>
 
         <Text style={styles.nameKo}>{object?.name_ko}</Text>
+
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: "/observations/edit",
+              params: { id },
+            })
+          }
+          style={({ pressed }) => [styles.editButton, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="pencil-outline" size={16} color={COLORS.primary} />
+
+          <Text style={styles.editButtonText}>수정</Text>
+        </Pressable>
       </View>
 
       {/* 관측 사진 갤러리 */}
@@ -361,5 +379,26 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontSize: 14,
     paddingVertical: 10,
+  },
+
+  editButton: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  editButtonText: {
+    color: COLORS.primary,
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

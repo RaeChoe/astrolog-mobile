@@ -87,7 +87,13 @@ export default function ObservationForm({
 
   const [note, setNote] = useState(initialData?.note ?? "");
 
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState(() =>
+    (initialData?.images ?? []).map(image => ({
+      ...image,
+      uri: image.signedUrl,
+      existing: true,
+    })),
+  );
 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
